@@ -4,63 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7e22ce">
+<meta name="color-scheme" content="dark light">
 <title>Aplicaciones</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0a1a;color:#f3f0fa;min-height:100vh}
-header{text-align:center;padding:48px 20px 24px}
-.logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#7e22ce;font-weight:800;font-size:26px}
-h1{margin:16px 0 6px;font-size:1.8rem}
-header p{margin:0;color:#b9afd0}
-main{max-width:860px;margin:0 auto;padding:16px 20px 48px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-a.card{display:block;padding:22px;border-radius:16px;background:#1b1330;border:1px solid #2e2250;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:#f97316;outline:none}
-.ico{font-size:2rem}
-.ic{display:block;width:56px;height:56px;border-radius:14px;object-fit:contain}
-.sub img{flex:none;width:40px;height:40px;border-radius:10px;object-fit:contain}
-.card h2{margin:10px 0 6px;font-size:1.15rem}
-.card p{margin:0;color:#b9afd0;font-size:.95rem;line-height:1.4}
-.go{display:inline-block;margin-top:14px;color:#f97316;font-weight:600;font-size:.9rem}
+:root{
+  --bg:#0d0817;--bg2:#1a0f33;--card:#1a1230;--card2:#241a40;--line:#32265a;
+  --tx:#f4f1fb;--mut:#b9afd0;--dim:#7d7396;--acc:#f97316;--brand:#7e22ce;--chip:#2a1f4a;
+  --glow:rgba(126,34,206,.35)
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --bg:#f6f3fc;--bg2:#e9defa;--card:#fff;--card2:#f3edfd;--line:#ddd2f2;
+    --tx:#20123a;--mut:#5b4f78;--dim:#7d7396;--acc:#c2410c;--chip:#efe8fb;
+    --glow:rgba(126,34,206,.18)
+  }
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);min-height:100vh;
+  background:radial-gradient(900px 500px at 50% -120px,var(--glow),transparent 70%),linear-gradient(180deg,var(--bg2) 0,var(--bg) 380px) var(--bg);background-repeat:no-repeat}
+header{text-align:center;padding:44px 20px 18px}
+.logo{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,#9333ea,#6b21a8);color:#fff;font-weight:800;font-size:26px;box-shadow:0 10px 30px var(--glow)}
+h1{margin:16px 0 6px;font-size:1.9rem;letter-spacing:-.01em}
+.lema{margin:0;color:var(--mut);font-size:1.02rem}
+.count{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:99px;background:var(--chip);color:var(--mut);font-size:.82rem;border:1px solid var(--line)}
+.tools{max-width:960px;margin:0 auto;padding:10px 20px 4px;display:grid;gap:12px}
+.search{position:relative}
+.search input{width:100%;padding:13px 16px 13px 44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:1rem}
+.search input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.search:before{content:"🔍";position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:1rem;opacity:.7}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filters button{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:.88rem;cursor:pointer;transition:all .15s}
+.filters button:hover{border-color:var(--acc);color:var(--tx)}
+.filters button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.install-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:960px;margin:0 auto;padding:16px 20px 36px;display:grid;gap:16px;grid-template-columns:repeat(6,1fr)}
+main>.card{grid-column:span 3}
+.card{--c:var(--acc);position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:20px;color:inherit;text-decoration:none;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--card)) 0,var(--card) 62%);
+  border:1px solid color-mix(in srgb,var(--c) 28%,var(--line));overflow:hidden;
+  transition:transform .18s,border-color .18s,box-shadow .18s;animation:rise .5s both;animation-delay:calc(var(--i,0)*70ms)}
+.card:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c);opacity:.85}
+a.card:hover,a.card:focus-visible,.folder:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 14px 34px color-mix(in srgb,var(--c) 28%,transparent);outline:none}
+a.card:active{transform:scale(.98)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ic{display:block;width:76px;height:76px;border-radius:18px;object-fit:contain;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 30%,transparent)}
+.card h2{margin:10px 0 2px;font-size:1.15rem;letter-spacing:-.005em}
+.card p{margin:0;color:var(--mut);font-size:.95rem;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.chips li{padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,var(--chip));border:1px solid color-mix(in srgb,var(--c) 25%,transparent);font-size:.74rem;color:var(--mut)}
+.go{margin-top:auto;padding-top:12px;color:var(--c);font-weight:700;font-size:.9rem}
+.badges{position:absolute;top:14px;right:14px;display:flex;gap:6px}
+.badge{padding:3px 9px;border-radius:99px;font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--c);color:#111}
+.badge.star{background:transparent;color:var(--c);border:1px solid var(--c)}
+.feat{grid-column:span 3!important}
+.feat .ic{width:92px;height:92px}
+.feat h2{font-size:1.3rem}
+.feat p{font-size:1rem}
+/* carpeta */
 .folder{cursor:pointer}
-.folder[open]{border-color:#f97316}
-.folder summary{list-style:none;color:inherit;font-weight:400}
+.folder[open]{grid-column:1/-1!important;border-color:var(--c)}
+.folder summary{list-style:none;display:flex;flex-direction:column;gap:6px;color:inherit}
 .folder summary::-webkit-details-marker{display:none}
+.stack{position:relative;width:124px;height:76px}
+.stack img{position:absolute;top:0;width:76px;height:76px;border-radius:18px;object-fit:contain;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 30%,transparent)}
+.stack img:first-child{left:0;transform:rotate(-6deg)}
+.stack img:last-child{left:44px;transform:rotate(5deg)}
 .folder[open] .go{display:none}
-.sub{display:grid;gap:10px;margin-top:14px}
-.sub a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#24193f;border:1px solid #3a2a63;color:inherit;text-decoration:none}
-.sub a:hover,.sub a:focus-visible{border-color:#f97316;outline:none}
-.sub span{font-size:1.5rem}
+.sub{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.sub a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.sub a:hover,.sub a:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
+.sub img{flex:none;width:48px;height:48px;border-radius:12px;object-fit:contain}
 .sub b{display:block;font-size:1rem}
-.sub small{display:block;color:#b9afd0;font-size:.85rem;margin-top:2px}
-body>details{max-width:860px;margin:0 auto 24px;padding:0 20px;text-align:center}
-summary{cursor:pointer;color:#f97316;font-weight:600;list-style:none}
-summary::-webkit-details-marker{display:none}
+.sub small{display:block;color:var(--mut);font-size:.85rem;margin-top:2px}
+.hide{display:none!important}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px 0}
+/* resto */
+.qrbox{max-width:960px;margin:0 auto 24px;padding:0 20px;text-align:center}
+.qrbox summary{cursor:pointer;color:var(--acc);font-weight:600;list-style:none}
+.qrbox summary::-webkit-details-marker{display:none}
 .qr{margin-top:16px}
 .qr img{width:220px;max-width:70%;background:#fff;border-radius:12px;padding:8px}
-.qr a{display:block;margin-top:10px;color:#f97316;font-size:.9rem}
-.inst{display:grid;gap:12px;margin-top:16px;text-align:left}
-.inst div{padding:16px;border-radius:14px;background:#1b1330;border:1px solid #2e2250}
-.inst h3{margin:0 0 8px;font-size:1rem;color:#f97316}
-.inst ol{margin:0;padding-left:20px;color:#b9afd0;font-size:.92rem;line-height:1.6}
-.inst b{color:#f3f0fa}
-.inst p{margin:10px 0 0;color:#7d7396;font-size:.82rem}
-footer{text-align:center;color:#7d7396;font-size:.8rem;padding:0 20px 32px}
+.qr a{display:block;margin-top:10px;color:var(--acc);font-size:.9rem}
+footer{text-align:center;color:var(--dim);font-size:.8rem;padding:0 20px 32px}
+dialog{width:min(520px,calc(100% - 24px));max-height:88vh;border:1px solid var(--line);border-radius:22px;background:var(--bg2);color:var(--tx);padding:0;overflow:auto}
+dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 4px}
+.dh h3{margin:0;font-size:1.15rem}
+.dh button{border:0;background:var(--chip);color:var(--tx);width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.inst{display:grid;gap:12px;padding:12px 20px 20px}
+.inst div{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.inst h4{margin:0 0 8px;font-size:1rem;color:var(--acc)}
+.inst ol{margin:0;padding-left:20px;color:var(--mut);font-size:.92rem;line-height:1.6}
+.inst b{color:var(--tx)}
+.inst p{margin:0;color:var(--dim);font-size:.82rem}
+.inst .you{border-color:var(--acc)}
+@media (max-width:620px){
+  header{padding-top:32px}
+  h1{font-size:1.6rem}
+  main{grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px 28px}
+  main>.card{grid-column:span 1}
+  .tools{padding:8px 14px 2px}
+  .feat,.folder[open]{grid-column:1/-1!important}
+  .card{padding:16px}
+  .ic{width:60px;height:60px;border-radius:15px}
+  .feat .ic{width:76px;height:76px}
+  .card h2{font-size:1.02rem}
+  .card p{font-size:.86rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .chips{display:none}
+  .feat .chips{display:flex}
+  .badges{top:10px;right:10px}
+  .stack{width:96px;height:60px}.stack img{width:60px;height:60px;border-radius:15px}.stack img:last-child{left:36px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">AP</div>
   <h1>Aplicaciones</h1>
-  <p>Elige la que necesites. Son gratuitas y no requieren registro.</p>
+  <p class="lema">Herramientas para el personal de las FAS. Gratuitas y sin registro.</p>
+  <span class="count" id="count">7 aplicaciones</span>
+  <div class="install-row">
+    <button class="btn" id="btnInst" type="button">⬇️ Cómo instalar las aplicaciones</button>
+    <button class="btn pri hide" id="btnPwa" type="button">Instalar este portal</button>
+  </div>
 </header>
-<details>
-  <summary>⬇️ Cómo instalar las aplicaciones</summary>
-  <div class="inst">
-    <div>
-      <h3>🤖 Android (Chrome)</h3>
+
+<div class="tools">
+  <div class="search"><input id="q" type="search" placeholder="Buscar: calculadora, permisos, residencias…" aria-label="Buscar aplicaciones" autocomplete="off"></div>
+  <div class="filters" id="filters" role="group" aria-label="Categorías">
+    <button type="button" data-f="all" aria-pressed="true">Todas</button>
+    <button type="button" data-f="fisicas" aria-pressed="false">🏃 Pruebas físicas</button>
+    <button type="button" data-f="tramites" aria-pressed="false">📝 Trámites y ayudas</button>
+    <button type="button" data-f="vida" aria-pressed="false">🏖️ Conciliación y descanso</button>
+  </div>
+</div>
+
+<main id="grid">
+  <a class="card feat" style="--c:#f97316;--i:0" href="https://tgcf.appsfas.com/" data-app data-cat="fisicas" data-q="calculadora tgcf pruebas físicas puntuación sexo edad nota">
+    <div class="badges"><span class="badge star">★ Destacada</span></div>
+    <img class="ic" src="icons/tgcf.png" alt=""><h2>Calculadora TGCF</h2>
+    <p>Puntuación de las pruebas físicas por sexo y edad.</p>
+    <ul class="chips"><li>Total sobre 400</li><li>Nota sobre 10</li><li>Por sexo y edad</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
+  <a class="card feat" style="--c:#ec4899;--i:1" href="https://conciliacion.appsfas.com/" data-app data-cat="vida" data-q="guía conciliación medidas 2026 buscador permisos lactancia guardias calculadoras">
+    <div class="badges"><span class="badge star">★ Destacada</span></div>
+    <img class="ic" src="icons/conciliacion.png" alt=""><h2>Guía de conciliación</h2>
+    <p>Medidas de conciliación 2026 con buscador y calculadoras.</p>
+    <ul class="chips"><li>Buscador</li><li>Permisos</li><li>Lactancia</li><li>Guardias</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
+  <details class="card folder" style="--c:#14b8a6;--i:2" data-cat="fisicas" data-q="permanencia calculadora pruebas físicas baremo puntuación">
+    <summary>
+      <div class="stack"><img src="icons/fisicas.png" alt=""><img src="icons/baremo.png" alt=""></div>
+      <h2>Permanencia</h2>
+      <p>Pruebas físicas y baremo de permanencia.</p>
+      <ul class="chips"><li>2 aplicaciones</li><li>Pruebas de 0 a 5</li><li>Baremo</li></ul>
+      <span class="go">Ver aplicaciones ▾</span>
+    </summary>
+    <div class="sub">
+      <a href="https://fisicas.appsfas.com/" data-app data-q="calculadora permanencia pruebas físicas"><img src="icons/fisicas.png" alt=""><div><b>Calculadora de permanencia</b><small>Cada prueba de 0 a 5, total sobre 15.</small></div></a>
+      <a href="https://baremo.appsfas.com/" data-app data-q="baremo permanencia puntuación"><img src="icons/baremo.png" alt=""><div><b>Baremo permanencia</b><small>Calcula tu puntuación del baremo.</small></div></a>
+    </div>
+  </details>
+  <a class="card" style="--c:#3b82f6;--i:3" href="https://desvinculacion.appsfas.com/" data-app data-cat="tramites" data-q="desvinculación pasos red plazos anexos pdf prima ayudas">
+    <img class="ic" src="icons/desvinculacion.png" alt=""><h2>Desvinculación</h2>
+    <p>Pasos hasta la RED, plazos y ayudas.</p>
+    <ul class="chips"><li>Anexos en PDF</li><li>Prima</li><li>Plazos</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
+  <a class="card" style="--c:#22c55e;--i:4" href="https://residencias.appsfas.com/" data-app data-cat="vida" data-q="residencias militares descanso direcciones precios temporadas prioridades">
+    <div class="badges"><span class="badge">Nuevo</span></div>
+    <img class="ic" src="icons/residencias.png" alt=""><h2>Residencias FAS</h2>
+    <p>Residencias militares de descanso.</p>
+    <ul class="chips"><li>Direcciones</li><li>Precios</li><li>Temporadas</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
+  <a class="card" style="--c:#eab308;--i:5" href="https://compensacion.appsfas.com/" data-app data-cat="tramites" data-q="compensación económica cuantía empleo localidad requisitos trámite áreas geográficas invied om 51/2023">
+    <div class="badges"><span class="badge">Nuevo</span></div>
+    <img class="ic" src="icons/compensacion.png" alt=""><h2>Compensación económica</h2>
+    <p>Cuantía por empleo y localidad (OM 51/2023).</p>
+    <ul class="chips"><li>Requisitos</li><li>Trámite</li><li>Áreas geográficas</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
+  <p class="empty hide" id="empty">No hay aplicaciones que coincidan. Prueba con otra palabra.</p>
+</main>
+
+<details class="qrbox">
+  <summary>📱 Compartir con un código QR</summary>
+  <div class="qr">
+    <img src="qr-apps.png" alt="Código QR de las aplicaciones">
+    <a href="qr-apps.png" download>Descargar QR</a>
+  </div>
+</details>
+<footer>Material divulgativo. Tus datos se guardan solo en tu dispositivo.</footer>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dh"><h3 id="dlgT">Cómo instalar las aplicaciones</h3><button type="button" id="dlgX" aria-label="Cerrar">✕</button></div>
+  <div class="inst" id="inst">
+    <div id="and">
+      <h4>🤖 Android (Chrome)</h4>
       <ol>
         <li>Abre la aplicación en <b>Chrome</b>.</li>
         <li>Pulsa el menú <b>⋮</b> (arriba a la derecha).</li>
@@ -68,8 +219,8 @@ footer{text-align:center;color:#7d7396;font-size:.8rem;padding:0 20px 32px}
         <li>Confirma con <b>Instalar</b>. Aparecerá el icono en tu móvil.</li>
       </ol>
     </div>
-    <div>
-      <h3>🍎 iPhone y iPad (Safari)</h3>
+    <div id="ios">
+      <h4>🍎 iPhone y iPad (Safari)</h4>
       <ol>
         <li>Abre la aplicación en <b>Safari</b> (no desde otra app ni desde un enlace dentro de WhatsApp o Telegram).</li>
         <li>Pulsa el botón <b>Compartir</b> (cuadrado con flecha hacia arriba).</li>
@@ -79,50 +230,44 @@ footer{text-align:center;color:#7d7396;font-size:.8rem;padding:0 20px 32px}
     </div>
     <p>Instala cada aplicación por separado, desde su propia página. No ocupan casi espacio y se abren como una app normal.</p>
   </div>
-</details>
-<main>
-  <a class="card" href="https://tgcf.appsfas.com/">
-    <img class="ic" src="icons/tgcf.png" alt=""><h2>Calculadora TGCF</h2>
-    <p>Puntuación de las pruebas físicas por sexo y edad: total sobre 400 y nota sobre 10.</p>
-    <span class="go">Abrir →</span>
-  </a>
-  <details class="card folder">
-    <summary><div class="ico">📁</div><h2>Permanencia</h2>
-    <p>Calculadora de pruebas físicas y baremo de permanencia.</p>
-    <span class="go">Ver aplicaciones ▾</span></summary>
-    <div class="sub">
-      <a href="https://fisicas.appsfas.com/"><img src="icons/fisicas.png" alt=""><div><b>Calculadora de permanencia</b><small>Pruebas físicas: cada prueba de 0 a 5, total sobre 15.</small></div></a>
-      <a href="https://baremo.appsfas.com/"><img src="icons/baremo.png" alt=""><div><b>Baremo permanencia</b><small>Calcula tu puntuación del baremo de permanencia.</small></div></a>
-    </div>
-  </details>
-  <a class="card" href="https://conciliacion.appsfas.com/">
-    <img class="ic" src="icons/conciliacion.png" alt=""><h2>Guía de conciliación</h2>
-    <p>Medidas de conciliación 2026 con buscador y calculadoras de permisos, lactancia y guardias.</p>
-    <span class="go">Abrir →</span>
-  </a>
-  <a class="card" href="https://desvinculacion.appsfas.com/">
-    <img class="ic" src="icons/desvinculacion.png" alt=""><h2>Desvinculación</h2>
-    <p>Pasos hasta la RED, plazos, anexos en PDF, calculadora de prima y ayudas.</p>
-    <span class="go">Abrir →</span>
-  </a>
-  <a class="card" href="https://residencias.appsfas.com/">
-    <img class="ic" src="icons/residencias.png" alt=""><h2>Residencias FAS</h2>
-    <p>Residencias militares de descanso: direcciones, precios, temporadas y prioridades.</p>
-    <span class="go">Abrir →</span>
-  </a>
-  <a class="card" href="https://compensacion.appsfas.com/">
-    <img class="ic" src="icons/compensacion.png" alt=""><h2>Compensación económica</h2>
-    <p>Cuantía por empleo y localidad, requisitos, trámite y áreas geográficas (INVIED, OM 51/2023).</p>
-    <span class="go">Abrir →</span>
-  </a>
-</main>
-<details>
-  <summary>📱 Compartir con un código QR</summary>
-  <div class="qr">
-    <img src="qr-apps.png" alt="Código QR de las aplicaciones">
-    <a href="qr-apps.png" download>Descargar QR</a>
-  </div>
-</details>
-<footer>Material divulgativo. Tus datos se guardan solo en tu dispositivo.</footer>
+</dialog>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
+  // contador
+  var n=$$('[data-app]').length;$('#count').textContent=n+' aplicaciones';
+  // filtros + búsqueda
+  var cards=$$('#grid > .card'),f='all',q='';
+  function apply(){
+    var shown=0;
+    cards.forEach(function(c){
+      var text=norm(c.textContent+' '+(c.dataset.q||'')),ok=(f==='all'||c.dataset.cat===f)&&(!q||q.split(/\s+/).every(function(w){return text.indexOf(w)>-1}));
+      c.classList.toggle('hide',!ok);if(ok)shown++;
+    });
+    $('#empty').classList.toggle('hide',shown>0);
+  }
+  $('#q').addEventListener('input',function(e){q=norm(e.target.value.trim());apply()});
+  $('#filters').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;f=b.dataset.f;
+    $$('#filters button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});apply();
+  });
+  // instalación
+  var dlg=$('#dlg'),ua=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/.test(ua);
+  $('#btnInst').addEventListener('click',function(){
+    var and=$('#and'),ios=$('#ios'),inst=$('#inst');
+    if(isIOS){inst.insertBefore(ios,inst.firstChild);ios.classList.add('you');and.classList.remove('you')}
+    else if(isAnd){and.classList.add('you');ios.classList.remove('you')}
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  });
+  $('#dlgX').addEventListener('click',function(){dlg.close()});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  // instalar el propio portal (Android/Chrome)
+  var dp;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('#btnPwa').classList.remove('hide')});
+  $('#btnPwa').addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;$('#btnPwa').classList.add('hide')})});
+  window.addEventListener('appinstalled',function(){$('#btnPwa').classList.add('hide')});
+})();
+</script>
 </body>
 </html>
