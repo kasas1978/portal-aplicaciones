@@ -122,17 +122,31 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   .badges{top:10px;right:10px}
   .stack{width:96px;height:60px}.stack img{width:60px;height:60px;border-radius:15px}.stack img:last-child{left:36px}
 }
+#upd{position:fixed;top:0;left:0;right:0;z-index:20;background:#c2410c;color:#fff;font-weight:800;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#upd[hidden]{display:none}
+#upd button{background:#fff;color:#7e22ce;border:0;border-radius:8px;padding:8px 14px;min-height:40px;font-weight:900;font:inherit;font-weight:900;cursor:pointer}
+.ver{display:inline-block;margin-top:6px;color:var(--dim);font-size:.8rem}
+.log{padding:6px 20px 20px;display:grid;gap:14px}
+.log section{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.log h4{margin:0 0 8px;font-size:.98rem;color:var(--acc);display:flex;justify-content:space-between;gap:8px}
+.log h4 small{color:var(--dim);font-weight:400}
+.log ul{margin:0;padding-left:18px;color:var(--mut);font-size:.92rem;line-height:1.55}
+.log .actual{border-color:var(--acc)}
+.btn,.filters button,.dh button{min-height:44px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="upd" hidden role="status"><span id="updt">Hay una versión nueva</span><button id="updb" type="button">Actualizar</button></div>
 <header>
   <div class="logo">AP</div>
   <h1>Aplicaciones</h1>
   <p class="lema">Herramientas para el personal de las FAS. Gratuitas y sin registro.</p>
-  <span class="count" id="count">7 aplicaciones</span>
+  <span class="count" id="count">7 aplicaciones</span> <span class="ver">· v<span id="ver"></span></span>
   <div class="install-row">
     <button class="btn" id="btnInst" type="button">⬇️ Cómo instalar las aplicaciones</button>
+    <button class="btn" id="btnLog" type="button">✨ Novedades</button>
     <button class="btn pri hide" id="btnPwa" type="button">Instalar este portal</button>
   </div>
 </header>
@@ -232,10 +246,56 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   </div>
 </dialog>
 
+<dialog id="dlgLog" aria-labelledby="logT">
+  <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
+  <div class="log">
+    <section class="actual">
+      <h4>Versión 1.1 <small>5 dic 2026</small></h4>
+      <ul>
+        <li>Nueva ventana de <b>Novedades</b> para ver los cambios.</li>
+        <li>Aviso cuando hay una versión nueva, con botón <b>Actualizar</b>.</li>
+        <li>El portal se abre aunque no tengas conexión.</li>
+      </ul>
+    </section>
+    <section>
+      <h4>Versión 1.0 <small>Rediseño</small></h4>
+      <ul>
+        <li>Tarjetas con color propio y apps destacadas.</li>
+        <li>Buscador y filtros por categoría.</li>
+        <li>Instrucciones de instalación según tu móvil.</li>
+        <li>Modo claro automático.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
 <script>
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
+  var VERSION='1.1';$('#ver').textContent=VERSION;
+  // novedades
+  var dl=$('#dlgLog');
+  function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
+  $('#btnLog').addEventListener('click',openLog);
+  $('#logX').addEventListener('click',function(){dl.close()});
+  dl.addEventListener('click',function(e){if(e.target===dl)dl.close()});
+  try{var seen=localStorage.getItem('ap-ver');if(!seen)localStorage.setItem('ap-ver',VERSION);else if(seen!==VERSION)setTimeout(openLog,600)}catch(e){}
+  // aviso de actualización
+  function chk(){fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/var VERSION='([^']+)'/);
+    if(m&&m[1]!==VERSION){$('#updt').textContent='Versión '+m[1]+' disponible';$('#upd').hidden=false}
+  }).catch(function(){})}
+  $('#updb').addEventListener('click',function(){
+    var done=function(){location.reload()};
+    var p=[];
+    if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}));
+    if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
+    Promise.all(p).then(done,done);
+  });
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+  ['focus','pageshow'].forEach(function(e){addEventListener(e,chk)});setInterval(chk,300000);chk();
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
   // contador
   var n=$$('[data-app]').length;$('#count').textContent=n+' aplicaciones';
   // filtros + búsqueda
