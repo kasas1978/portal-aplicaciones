@@ -250,6 +250,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
   <div class="log">
     <section class="actual">
+      <h4>Versión 1.2 <small>6 dic 2026</small></h4>
+      <ul>
+        <li>Contador de visitas anónimo (sin cookies ni datos personales) para saber cuánta gente usa el portal.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 1.1 <small>5 dic 2026</small></h4>
       <ul>
         <li>Nueva ventana de <b>Novedades</b> para ver los cambios.</li>
@@ -273,7 +279,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='1.1';$('#ver').textContent=VERSION;
+  var VERSION='1.2';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
@@ -329,5 +335,24 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   window.addEventListener('appinstalled',function(){$('#btnPwa').classList.add('hide')});
 })();
 </script>
+<!-- Cloudflare Web Analytics (no cuenta los dispositivos del propietario) -->
+<script>
+(function(){
+  var K='noContar',ls=window.localStorage,off=function(){try{return ls.getItem(K)==='1'}catch(e){return false}};
+  function poner(v){try{v?ls.setItem(K,'1'):ls.removeItem(K)}catch(e){}}
+  var q=location.search;
+  if(/[?&]yo=no\b/.test(q)){poner(false);alert('Este dispositivo vuelve a contar en las estadísticas.')}
+  else if(/[?&]yo\b/.test(q)){poner(true);alert('Este dispositivo ya no cuenta en las estadísticas.')}
+  var v=document.getElementById('ver'),n=0,t;
+  if(v)v.addEventListener('click',function(){
+    clearTimeout(t);t=setTimeout(function(){n=0},1500);
+    if(++n>=5){n=0;var x=!off();poner(x);alert(x?'Este dispositivo ya no cuenta en las estadísticas.':'Este dispositivo vuelve a contar en las estadísticas.')}
+  });
+  if(off())return;
+  var e=document.createElement('script');e.type='module';e.src='https://static.cloudflareinsights.com/beacon.min.js';
+  e.setAttribute('data-cf-beacon','{"token": "0f75fbf852124539bf700a20a328f70b"}');document.body.appendChild(e);
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
