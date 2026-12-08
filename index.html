@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Aplicaciones no oficiales para militares de las Fuerzas Armadas: pruebas físicas, conciliación, desvinculación, residencias y compensación económica.">
 <meta name="theme-color" content="#7e22ce">
 <meta name="color-scheme" content="dark light">
 <title>Aplicaciones</title>
@@ -250,6 +251,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
   <div class="log">
     <section class="actual">
+      <h4>Versión 1.3 <small>8 dic 2026</small></h4>
+      <ul>
+        <li>Pequeño ajuste interno: el portal lleva una descripción para que los buscadores lo presenten mejor.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 1.2 <small>6 dic 2026</small></h4>
       <ul>
         <li>Contador de visitas anónimo (sin cookies ni datos personales) para saber cuánta gente usa el portal.</li>
@@ -279,7 +286,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='1.2';$('#ver').textContent=VERSION;
+  var VERSION='1.3';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
