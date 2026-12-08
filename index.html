@@ -6,7 +6,23 @@
 <meta name="description" content="Aplicaciones no oficiales para militares de las Fuerzas Armadas: pruebas físicas, conciliación, desvinculación, residencias y compensación económica.">
 <meta name="theme-color" content="#7e22ce">
 <meta name="color-scheme" content="dark light">
-<title>Aplicaciones</title>
+<title>Aplicaciones FAS · Apps no oficiales para militares</title>
+<link rel="canonical" href="https://appsfas.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apps FAS (no oficial)">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://appsfas.com/">
+<meta property="og:title" content="Aplicaciones FAS: apps no oficiales para militares">
+<meta property="og:description" content="Pruebas físicas, conciliación, desvinculación, residencias y compensación económica (no oficial).">
+<meta property="og:image" content="https://appsfas.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aplicaciones FAS">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aplicaciones FAS: apps no oficiales para militares">
+<meta name="twitter:description" content="Pruebas físicas, conciliación, desvinculación, residencias y compensación económica (no oficial).">
+<meta name="twitter:image" content="https://appsfas.com/og.jpg">
+
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -136,6 +152,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 .btn,.filters button,.dh button{min-height:44px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.xapp a{display:block;min-height:44px;padding:10px 12px;margin-top:8px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--tx);text-decoration:none}.xapp a b{display:block}.xapp a small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.xapp button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc);color:#1b1330;border:0;font:inherit;font-weight:800;cursor:pointer}.xapp p{margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -212,6 +229,8 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   </a>
   <p class="empty hide" id="empty">No hay aplicaciones que coincidan. Prueba con otra palabra.</p>
 </main>
+
+<div class="qrbox xapp" style="margin-bottom:12px"><button type="button" data-share data-title="Aplicaciones FAS" data-text="Aplicaciones FAS: pruebas físicas, conciliación, desvinculación, residencias y compensación. Apps no oficiales para militares." data-url="https://appsfas.com/">↗ Compartir esta página</button></div>
 
 <details class="qrbox">
   <summary>📱 Compartir con un código QR</summary>
@@ -292,7 +311,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='1.4';$('#ver').textContent=VERSION;
+  var VERSION='1.5';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
@@ -374,5 +393,13 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 })();
 </script>
 <!-- End Cloudflare Web Analytics -->
+<script>
+/* Compartir app: menú nativo del móvil; si no existe, copia el enlace */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;
+  var u=b.getAttribute('data-url'),t=b.getAttribute('data-text'),n=b.getAttribute('data-title');
+  if(navigator.share){navigator.share({title:n,text:t,url:u}).catch(function(){});return}
+  var ok=function(){if(window.toast)window.toast('Enlace copiado. Ya puedes pegarlo donde quieras.','success',0,alert);else alert('Enlace copiado: '+u)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copia el enlace:',u)})}else prompt('Copia el enlace:',u)});
+</script>
 </body>
 </html>
