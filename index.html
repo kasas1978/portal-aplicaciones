@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/minisearch.min.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Aplicaciones no oficiales para militares de las Fuerzas Armadas: pruebas físicas, conciliación, desvinculación, residencias y compensación económica.">
@@ -345,9 +346,15 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   // filtros + búsqueda
   var cards=$$('#grid > .card'),f='all',q='';
   function apply(){
-    var shown=0;
-    cards.forEach(function(c){
-      var text=norm(c.textContent+' '+(c.dataset.q||'')),ok=(f==='all'||c.dataset.cat===f)&&(!q||q.split(/\s+/).every(function(w){return text.indexOf(w)>-1}));
+    var shown=0,qq=q.split(/\s+/).filter(Boolean),fz=null,tx=cards.map(function(c){return norm(c.textContent+' '+(c.dataset.q||''))}),
+      ex=function(i){return qq.every(function(w){return tx[i].indexOf(w)>-1})};
+    if(qq.length&&window.MiniSearch&&!tx.some(function(t,i){return ex(i)})){
+      var ix=new MiniSearch({fields:['t'],processTerm:function(s){return norm(s)||null}});
+      ix.addAll(tx.map(function(t,i){return{id:i,t:t}}));
+      fz=new Set(ix.search(q,{prefix:true,fuzzy:function(s){return s.length>=5?0.2:false},combineWith:'AND'}).map(function(h){return h.id}));
+    }
+    cards.forEach(function(c,i){
+      var ok=(f==='all'||c.dataset.cat===f)&&(!qq.length||(fz?fz.has(i):ex(i)));
       c.classList.toggle('hide',!ok);if(ok)shown++;
     });
     $('#empty').classList.toggle('hide',shown>0);
