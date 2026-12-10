@@ -270,6 +270,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
   <div class="log">
     <section class="actual">
+      <h4>Versión 1.6 <small>10 dic 2026</small></h4>
+      <ul>
+        <li>El botón «atrás» del móvil ya no cierra el portal de golpe: antes de salir te pregunta.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 1.4 <small>9 dic 2026</small></h4>
       <ul>
         <li>Ahora se cuentan de forma anónima las visitas y cuántos dispositivos tienen el portal instalado, sin datos personales.</li>
@@ -311,7 +317,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='1.5';$('#ver').textContent=VERSION;
+  var VERSION='1.6';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
@@ -400,6 +406,62 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(navigator.share){navigator.share({title:n,text:t,url:u}).catch(function(){});return}
   var ok=function(){if(window.toast)window.toast('Enlace copiado. Ya puedes pegarlo donde quieras.','success',0,alert);else alert('Enlace copiado: '+u)};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copia el enlace:',u)})}else prompt('Copia el enlace:',u)});
+</script>
+<script>
+/* Aviso al salir: el botón «atrás» del móvil navega dentro de la app y, en la primera página, pregunta antes de cerrar. */
+(function(){
+  if(window.__xg)return;window.__xg=1;
+  var ok=false,salir=false,caja=null,ant=null;
+  function el(t,css,txt){var e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e}
+  function crear(){
+    caja=el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;font-family:inherit');
+    caja.setAttribute('role','dialog');caja.setAttribute('aria-modal','true');caja.setAttribute('aria-labelledby','xg-t');
+    var c=el('div','background:#1b1330;color:#fff;border-radius:16px;max-width:340px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center');
+    var t=el('div','font-size:18px;font-weight:700;margin-bottom:8px','¿Salir de la aplicación?');t.id='xg-t';
+    var p=el('div','font-size:15px;line-height:1.4;opacity:.9;margin-bottom:18px','Estás en la primera página. Si sales, se cerrará la app.');
+    var b=el('div','display:flex;gap:10px');
+    var q=el('button','flex:1;min-height:48px;border:0;border-radius:12px;background:#f97316;color:#1b1330;font:inherit;font-weight:700;font-size:16px;cursor:pointer','Quedarme');
+    var s=el('button','flex:1;min-height:48px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer','Salir');
+    q.type=s.type='button';q.onclick=quedar;s.onclick=irse;
+    caja.onclick=function(e){if(e.target===caja)quedar()};
+    caja.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();quedar()}});
+    b.appendChild(q);b.appendChild(s);c.appendChild(t);c.appendChild(p);c.appendChild(b);caja.appendChild(c);
+    document.body.appendChild(caja);caja._q=q;
+  }
+  function abierta(){return caja&&caja.style.display==='flex'}
+  function preguntar(){
+    if(!caja)crear();
+    ant=document.activeElement;caja.style.display='flex';caja._q.focus();
+  }
+  function cerrar(){if(caja)caja.style.display='none';if(ant&&ant.focus){try{ant.focus()}catch(e){}}}
+  function quedar(){cerrar();history.forward()}
+  function irse(){
+    cerrar();salir=true;history.back();
+    setTimeout(function(){ /* si seguimos aquí, el navegador no deja salir: se intenta cerrar y se vuelve a proteger */
+      try{window.close()}catch(e){}
+      salir=false;history.pushState(Object.assign({},history.state,{xBase:0,xTop:1}),'');
+    },700);
+  }
+  window.addEventListener('popstate',function(e){
+    var s=e.state;
+    if(s&&s.xBase){
+      e.stopImmediatePropagation();
+      if(salir){history.back();return}
+      preguntar();
+    }else if(abierta())cerrar();
+  },true);
+  function instalar(){
+    if(ok)return;ok=true;
+    ['click','touchend','pointerup','keydown'].forEach(function(n){removeEventListener(n,instalar,true)});
+    var s=history.state||{};
+    if(s.xTop||s.xBase)return;
+    /* La página actual pasa a ser la «primera»; encima se añade una copia, que es donde se queda la persona. */
+    history.replaceState(Object.assign({},s,{xBase:1}),'');
+    history.pushState(Object.assign({},s,{xTop:1}),'');
+  }
+  /* Chrome ignora las entradas de historial creadas sin tocar la pantalla, así que se espera al primer toque. */
+  ['click','touchend','pointerup','keydown'].forEach(function(n){addEventListener(n,instalar,true)});
+})();
 </script>
 </body>
 </html>
