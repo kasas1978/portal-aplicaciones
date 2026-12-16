@@ -244,7 +244,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <p class="empty hide" id="empty">No hay aplicaciones que coincidan. Prueba con otra palabra.</p>
 </main>
 
-<div class="qrbox xapp" style="margin-bottom:12px"><a href="https://t.me/+SZDa3kNqPVoyOGI8" target="_blank" rel="noopener"><b>💬 Grupo de Telegram</b><small>Novedades, dudas y sugerencias de las apps FAS.</small></a><button type="button" data-share data-title="Aplicaciones FAS" data-text="Aplicaciones FAS: pruebas físicas, conciliación, desvinculación, residencias, compensación, cuadro médico y vacantes. Apps no oficiales para militares." data-url="https://appsfas.com/">↗ Compartir esta página</button></div>
+<div class="qrbox xapp" style="margin-bottom:12px"><a href="https://t.me/+3g32uR4gTRBhN2U0" target="_blank" rel="noopener"><b>💬 Grupo de Telegram</b><small>Novedades, dudas y sugerencias de las apps FAS.</small></a><button type="button" data-share data-title="Aplicaciones FAS" data-text="Aplicaciones FAS: pruebas físicas, conciliación, desvinculación, residencias, compensación, cuadro médico y vacantes. Apps no oficiales para militares." data-url="https://appsfas.com/">↗ Compartir esta página</button></div>
 
 <details class="qrbox">
   <summary>📱 Compartir con un código QR</summary>
@@ -284,6 +284,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
   <div class="log">
     <section class="actual">
+      <h4>Versión 2.1 <small>16 dic 2026</small></h4>
+      <ul>
+        <li>Actualizado el enlace del grupo de Telegram de las apps FAS.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 2.0 <small>16 dic 2026</small></h4>
       <ul>
         <li>Nuevo <b>grupo de Telegram</b> de las apps FAS: novedades, dudas y sugerencias. Lo tienes al final de la página.</li>
@@ -355,7 +361,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='2.0';$('#ver').textContent=VERSION;
+  var VERSION='2.1';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
