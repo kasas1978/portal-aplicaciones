@@ -161,7 +161,6 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 <header>
   <div class="logo">FAS</div>
   <h1>Aplicaciones para el personal reservista de especial disponibilidad</h1>
-  <p class="lema">Herramientas para el personal de las FAS. Gratuitas y sin registro.</p>
   <span class="count" id="count">2 aplicaciones</span> <span class="ver">· v<span id="ver"></span></span>
   <div class="install-row">
     <button class="btn" id="btnInst" type="button">⬇️ Cómo instalar las aplicaciones</button>
@@ -221,6 +220,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   <div class="dh"><h3 id="logT">✨ Novedades</h3><button type="button" id="logX" aria-label="Cerrar">✕</button></div>
   <div class="log">
     <section class="actual">
+      <h4>Versión 1.2 <small>17 dic 2026</small></h4>
+      <ul>
+        <li>Quitada la frase «Herramientas para el personal de las FAS» bajo el título.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 1.1 <small>17 dic 2026</small></h4>
       <ul>
         <li>El encabezado ahora dice «Aplicaciones para el personal reservista de especial disponibilidad».</li>
@@ -239,7 +244,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='1.1';$('#ver').textContent=VERSION;
+  var VERSION='1.2';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('p2-ver',VERSION)}catch(e){}}
