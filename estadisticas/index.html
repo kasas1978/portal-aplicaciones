@@ -96,17 +96,19 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   function celda(tr,x,sub,cls){var td=document.createElement('td');td.textContent=x;if(sub!==undefined){var s=document.createElement('small');s.textContent=sub;if(cls)s.className=cls;td.appendChild(s)}tr.appendChild(td)}
   /* Fotos diarias de los totales (solo en este móvil) */
   function snaps(){try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return {}}}
+  var remoto={};
   function guardaFoto(f){
     var s=snaps(),h=fecha(new Date()),o={};f.forEach(function(x){o[x[0]]=[x[1],x[2]]});s[h]=o;
     var ks=Object.keys(s).sort();while(ks.length>120){delete s[ks.shift()]}
     try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}
-    return s;
+    var m={};Object.keys(s).forEach(function(k){m[k]=s[k]});Object.keys(remoto).forEach(function(k){if(k!==h)m[k]=remoto[k]});
+    return m;
   }
   function comparar(f,s){
     var tb=$('#cmp');tb.textContent='';var h=new Date(),obj=fecha(new Date(h.getTime()-ant*864e5)),ks=Object.keys(s).sort(),usa=null,pasadas=ks.filter(function(k){return k<=obj&&k!==fecha(h)});
     if(pasadas.length)usa=pasadas[pasadas.length-1];
     else{var otras=ks.filter(function(k){return k!==fecha(h)});if(otras.length)usa=otras[0]}
-    if(!usa){$('#antn').textContent='Hoy se guarda la primera foto de los totales. A partir de mañana podrás comparar con días anteriores.';return}
+    if(!usa){$('#antn').textContent='Hoy se guarda la primera foto de los totales. En cuanto haya fotos de días anteriores podrás comparar.';return}
     var dias=Math.round((new Date(fecha(h))-new Date(usa))/864e5);
     $('#antn').textContent=(usa<=obj?'Comparado con el ':'Aún no hay foto de hace '+ant+' días. Comparado con la más antigua, del ')+usa+' (hace '+dias+(dias===1?' día':' días')+').';
     var old=s[usa],tv=[0,0],ti=[0,0];
@@ -148,7 +150,8 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
     PERIODOS.filter(function(p){return p[1]<0||soporta}).forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed',String(p[1]===per));
       b.onclick=function(){per=p[1];botones();cargar()};c.appendChild(b)});
   }
-  comprobar().then(function(){botones();cargar()}).catch(function(){botones();cargar()});
+  function iniciar(){botones();cargar()}
+  fetch('historial.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(h){remoto=h||{};return comprobar()}).then(iniciar,iniciar);
   /* Instalar como app */
   var dp;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('#inst').classList.remove('hide')});
   $('#inst').onclick=function(){if(dp){dp.prompt();dp=null;$('#inst').classList.add('hide')}};
