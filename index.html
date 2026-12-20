@@ -244,6 +244,13 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
     <ul class="chips"><li>Total sobre 400</li><li>Nota sobre 10</li><li>Por sexo y edad</li></ul>
     <span class="go">Abrir →</span>
   </a>
+  <a class="card" style="--c:#a78bfa;--i:8" href="https://isfas.appsfas.com/" data-app data-cat="tramites" data-q="isfas fichas prestaciones trámites documentos oficiales buscador sanidad militar">
+    <div class="badges"><span class="badge">Nuevo</span></div>
+    <img class="ic" src="icons/isfas.png" alt=""><h2>ISFAS.APP</h2>
+    <p>Buscador de fichas del ISFAS: prestaciones, trámites y documentos oficiales.</p>
+    <ul class="chips"><li>Fichas</li><li>Prestaciones</li><li>Trámites</li></ul>
+    <span class="go">Abrir →</span>
+  </a>
   <p class="empty hide" id="empty">No hay aplicaciones que coincidan. Prueba con otra palabra.</p>
 </main>
 
@@ -317,6 +324,12 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
       </ul>
     </section>
     <section>
+      <h4>Versión 1.8 <small>20 dic 2026</small></h4>
+      <ul>
+        <li>Nueva aplicación: <b>ISFAS.APP</b>, buscador de fichas del ISFAS.</li>
+      </ul>
+    </section>
+    <section>
       <h4>Versión 1.7 <small>15 dic 2026</small></h4>
       <ul>
         <li>Nuevas aplicaciones: <b>Cuadro médico Adeslas</b> y <b>Vacantes</b>.</li>
@@ -370,7 +383,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='2.2';$('#ver').textContent=VERSION;
+  var VERSION='2.3';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
