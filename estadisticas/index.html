@@ -74,7 +74,8 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]],ANTES=[1,3,5,7,15,30];
   function fecha(d){return d.toISOString().slice(0,10)}
   function num(n){return Number(n||0).toLocaleString('es-ES')}
-  function rango(){if(per<0)return '';var h=new Date(),i=new Date(h.getTime()-per*864e5);return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5))}
+  function todoQ(){return '?start=2020-01-01&end='+fecha(new Date(Date.now()+864e5))}
+  function rango(){if(per<0)return todoQ();var h=new Date(),i=new Date(h.getTime()-per*864e5);return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5))}
   function cuenta(ruta,q){
     return fetch(B+ruta+'.json'+(q===undefined?rango():q)).then(function(r){
       if(r.status===404)return 0;if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');return r.json()
@@ -84,7 +85,7 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   function comprobar(){
     if(soporta!==null)return Promise.resolve(soporta);
     var f=fecha(new Date(Date.now()+30*864e5));
-    return Promise.all([cuenta('%2Fresidencias',''),cuenta('%2Fresidencias','?start='+f+'&end='+f)]).then(function(r){soporta=r[0]>0?r[1]!==r[0]:true;return soporta});
+    return Promise.all([cuenta('%2Fresidencias',todoQ()),cuenta('%2Fresidencias','?start='+f+'&end='+f)]).then(function(r){soporta=r[0]>0?r[1]!==r[0]:true;return soporta});
   }
   /* Lista de filas [nombre, visitas, instalaciones] a partir del resultado de las peticiones */
   function filas(r){
@@ -126,9 +127,8 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   var cache={f:[],s:{}};
   function cargar(){
     err('');$('#rng').textContent='Cargando…';
-    var pp=[pedir('')];
+    var pp=[pedir(todoQ())];
     if(per>=0&&soporta)pp.push(pedir());
-    pp.push(cuenta('TOTAL',''));
     Promise.all(pp).then(function(r){
       var todo=filas(r[0]),vista=(per>=0&&soporta)?filas(r[1]):todo;
       cache.f=todo;cache.s=guardaFoto(todo);

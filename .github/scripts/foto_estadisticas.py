@@ -8,7 +8,8 @@ APPS = [('Residencias','residencias'),('Portal','portal'),('TGCF','tgcf'),('Conc
 RUTA = 'estadisticas/historial.json'
 
 def cuenta(ruta):
-    req = urllib.request.Request(B + ruta + '.json', headers={'User-Agent': 'estadisticas-bot'})
+    fin = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+    req = urllib.request.Request(B + ruta + '.json?start=2020-01-01&end=' + fin, headers={'User-Agent': 'estadisticas-bot'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             j = json.load(r)
