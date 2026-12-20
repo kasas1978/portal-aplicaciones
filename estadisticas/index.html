@@ -44,77 +44,55 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
 <body>
 <header><h1>ESTADÍSTICAS</h1><p>Visitas e instalaciones de todas las apps</p></header>
 <main>
-  <section class="card" id="cfg">
-    <h2>Clave de GoatCounter</h2>
-    <input id="tok" type="password" placeholder="Pega aquí tu clave de API" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clave de API">
-    <div class="row" style="margin-top:10px"><button class="pri" id="save" type="button">Guardar y ver datos</button><button id="forget" type="button" class="hide">Olvidar clave</button></div>
-    <p class="note">La clave se guarda solo en este móvil. No se envía a ningún sitio salvo a tu GoatCounter.</p>
-    <details><summary>¿Cómo consigo la clave?</summary>
-      <ol><li>Entra en <b>kasas1978.goatcounter.com</b> e inicia sesión.</li>
-      <li>Arriba, <b>Settings</b> y busca <b>API</b> (o «Create new token»).</li>
-      <li>Marca el permiso <b>Read statistics</b> (leer estadísticas) y no marques los demás.</li>
-      <li>Crea la clave, cópiala y pégala aquí.</li></ol></details>
-    <p class="msg hide" id="err"></p>
-  </section>
-  <div id="out" class="hide">
+  <div id="out">
     <div class="card per"><div class="row" id="per"></div></div>
     <div class="card"><div class="big"><div><b id="tv">–</b><span>visitas</span></div><div><b id="ti">–</b><span>instalaciones</span></div></div>
       <p class="note" id="rng"></p></div>
     <div class="card"><h2>Por aplicación</h2><table><thead><tr><th>App</th><th>Visitas</th><th>Instal.</th><th>%</th></tr></thead><tbody id="apps"></tbody></table>
+      <p class="msg hide" id="err"></p>
       <p class="note">«Instal.» son dispositivos que han abierto la app ya instalada (se cuenta una vez por dispositivo). «%» es instalaciones sobre visitas.</p></div>
-    <div class="card"><h2>Países</h2><div id="loc"></div></div>
-    <div class="card"><h2>Sistemas</h2><div id="sys"></div></div>
-    <div class="card"><h2>Navegadores</h2><div id="bro"></div></div>
-    <div class="card"><h2>Idiomas</h2><div id="lan"></div></div>
   </div>
 </main>
 <script>
 (function(){
-  var API='https://kasas1978.goatcounter.com/api/v0/',K='gcToken',per=7,$=function(s){return document.querySelector(s)};
+  var B='https://kasas1978.goatcounter.com/counter/',$=function(s){return document.querySelector(s)},per=-1,soporta=null;
   var APPS=[['Residencias','residencias'],['Portal','portal'],['TGCF','tgcf'],['Conciliación','conciliacion'],['Desvinculación','desvinculacion'],['Compensación','compensacion'],['Baremo permanencia','baremo'],['Calc. permanencia (físicas)','fisicas'],['Vacantes','vacantes'],['Cuadro médico Adeslas','sanidad'],['ISFAS.APP','isfas']];
   var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]];
-  function tok(){try{return localStorage.getItem(K)||''}catch(e){return ''}}
-  function err(t){var e=$('#err');e.textContent=t||'';e.classList.toggle('hide',!t)}
   function fecha(d){return d.toISOString().slice(0,10)}
-  function get(ruta,q){
-    var u=API+ruta+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k])}).join('&');
-    return fetch(u,{headers:{'Authorization':'Bearer '+tok(),'Content-Type':'application/json'}}).then(function(r){
-      if(r.status===401||r.status===403)throw new Error('La clave no vale o no tiene permiso de leer estadísticas.');
-      if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');
-      return r.json()});
-  }
   function num(n){return Number(n||0).toLocaleString('es-ES')}
-  function barras(id,lista,tot){
-    var c=$(id);c.textContent='';
-    if(!lista||!lista.length){c.textContent='Sin datos.';return}
-    lista.slice(0,8).forEach(function(x){
-      var p=tot?Math.round(1000*x.count/tot)/10:0,d=document.createElement('div');d.className='bar';
-      var a=document.createElement('span');a.textContent=x.name||x.id||'(desconocido)';
-      var b=document.createElement('em');b.textContent=num(x.count)+' · '+p.toLocaleString('es-ES')+'%';
-      var i=document.createElement('i');i.style.width=Math.max(2,Math.min(100,p))+'%';
-      d.appendChild(a);d.appendChild(b);d.appendChild(i);c.appendChild(d)});
+  function rango(){
+    if(per<0)return '';
+    var h=new Date(),i=new Date(h.getTime()-per*864e5);
+    return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5));
+  }
+  /* Cuenta de una ruta; si la ruta no existe aún, 0. Devuelve un número. */
+  function cuenta(ruta,q){
+    return fetch(B+ruta+'.json'+(q===undefined?rango():q)).then(function(r){
+      if(r.status===404)return 0;if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');return r.json()
+    }).then(function(j){if(typeof j==='number')return j;return parseInt(String(j&&j.count||'0').replace(/\D/g,''),10)||0});
+  }
+  function err(t){var e=$('#err');e.textContent=t||'';e.classList.toggle('hide',!t)}
+  function comprobar(){
+    if(soporta!==null)return Promise.resolve(soporta);
+    var f=fecha(new Date(Date.now()+30*864e5));
+    return Promise.all([cuenta('%2Fresidencias',''),cuenta('%2Fresidencias','?start='+f+'&end='+f)]).then(function(r){soporta=r[0]>0?r[1]!==r[0]:true;return soporta});
   }
   function cargar(){
-    err('');var hoy=new Date(),ini=per<0?new Date('2020-01-01'):new Date(hoy.getTime()-per*864e5);
-    var q={start:fecha(ini),end:fecha(new Date(hoy.getTime()+864e5)),limit:100};
-    $('#rng').textContent='Cargando…';
-    Promise.all([get('stats/hits',q),get('stats/total',{start:q.start,end:q.end}),get('stats/locations',q),get('stats/systems',q),get('stats/browsers',q),get('stats/languages',q)]).then(function(r){
-      var hits=r[0].hits||[],tot=r[1].total||0,ev={},pg={};
-      hits.forEach(function(h){var p=(h.path||'').replace(/^\//,'');if(h.event)ev[p]=(ev[p]||0)+h.count;else pg[p]=(pg[p]||0)+h.count});
-      var tb=$('#apps');tb.textContent='';var ti=0,usados={};
-      function fila(n,v,i){
-        var tr=document.createElement('tr'),vals=[n,num(v),num(i),v?Math.round(100*i/v)+'%':'–'];
-        vals.forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td)});tb.appendChild(tr)}
-      var filas=APPS.map(function(a){var k=a[1],v=pg[k]||0,i=ev['instalacion-'+k]||0;usados[k]=usados['instalacion-'+k]=1;return [a[0],v,i]});
-      var vOtros=0,iOtros=0;
-      Object.keys(pg).forEach(function(k){if(!usados[k])vOtros+=pg[k]});
-      Object.keys(ev).forEach(function(k){if(!usados[k])iOtros+=ev[k]});
+    err('');$('#rng').textContent='Cargando…';
+    var pedir=[];
+    APPS.forEach(function(a){pedir.push(cuenta('%2F'+a[1]),cuenta('instalacion-'+a[1]))});
+    pedir.push(cuenta('%2F'),cuenta('instalacion'),cuenta('TOTAL'));
+    Promise.all(pedir).then(function(r){
+      var tb=$('#apps');tb.textContent='';var tv=0,ti=0,filas=[];
+      APPS.forEach(function(a,k){filas.push([a[0],r[2*k],r[2*k+1]])});
+      var n=APPS.length*2;
+      if(r[n]||r[n+1])filas.push(['Vacantes + Adeslas (antiguo)',r[n],r[n+1]]);
       filas.sort(function(a,b){return b[1]-a[1]});
-      filas.forEach(function(f){ti+=f[2];fila(f[0],f[1],f[2])});
-      if(vOtros||iOtros){ti+=iOtros;fila('Otros / antiguos',vOtros,iOtros)}
-      $('#tv').textContent=num(tot);$('#ti').textContent=num(ti);
-      $('#rng').textContent='Del '+q.start+' a hoy.'+(r[0].more?' Hay más páginas de las que se muestran (solo las 100 con más visitas).':'');
-      barras('#loc',r[2].stats,tot);barras('#sys',r[3].stats,tot);barras('#bro',r[4].stats,tot);barras('#lan',r[5].stats,tot);
+      filas.forEach(function(f){
+        tv+=f[1];ti+=f[2];var tr=document.createElement('tr');
+        [f[0],num(f[1]),num(f[2]),f[1]?Math.round(100*f[2]/f[1])+'%':'–'].forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td)});tb.appendChild(tr)});
+      $('#tv').textContent=num(tv);$('#ti').textContent=num(ti);
+      $('#rng').textContent=per<0?'Desde que se empezó a contar.':'Últimos '+(per||'')+(per?' días':'hoy')+'.';
     }).catch(function(e){
       var m=e&&e.message||'';
       err(/Failed to fetch|NetworkError|Load failed/i.test(m)?'No se pudo conectar con GoatCounter (sin conexión o bloqueado por el navegador). Prueba de nuevo.':m);
@@ -123,13 +101,10 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   }
   function botones(){
     var c=$('#per');c.textContent='';
-    PERIODOS.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed',String(p[1]===per));
+    PERIODOS.filter(function(p){return p[1]<0||soporta}).forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed',String(p[1]===per));
       b.onclick=function(){per=p[1];botones();cargar()};c.appendChild(b)});
   }
-  function mostrar(){var on=!!tok();$('#out').classList.toggle('hide',!on);$('#forget').classList.toggle('hide',!on);$('#cfg h2').textContent=on?'Clave guardada':'Clave de GoatCounter';if(on){botones();cargar()}}
-  $('#save').onclick=function(){var v=$('#tok').value.trim();if(!v){err('Pega primero la clave.');return}try{localStorage.setItem(K,v)}catch(e){err('Este navegador no deja guardar la clave.');return}$('#tok').value='';mostrar()};
-  $('#forget').onclick=function(){try{localStorage.removeItem(K)}catch(e){}$('#out').classList.add('hide');mostrar();err('')};
-  mostrar();
+  comprobar().then(function(){botones();cargar()}).catch(function(e){botones();cargar()});
 })();
 </script>
 </body>
