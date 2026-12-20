@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#7e22ce">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estadísticas">
 <title>Estadísticas</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--line:#f97316;--tx:#f1f5f9;--mut:#94a3b8;--pur:#a78bfa;--inp:#334155}
@@ -38,6 +44,9 @@ td:first-child{font-weight:700}
 .note{color:var(--mut);font-size:.8rem;line-height:1.4;margin:8px 0 0}
 .hide{display:none}
 details summary{cursor:pointer;color:var(--pur);font-weight:700;min-height:36px;display:flex;align-items:center}
+.d{color:#4ade80;font-size:.8rem;font-weight:800}.d.z{color:var(--mut)}
+td small{display:block;color:var(--mut);font-weight:400;font-size:.72rem}
+.cmp button[aria-pressed=true]{background:#7e22ce;border-color:#a78bfa}
 ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(--mut)}
 </style>
 </head>
@@ -48,24 +57,24 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
     <div class="card per"><div class="row" id="per"></div></div>
     <div class="card"><div class="big"><div><b id="tv">–</b><span>visitas</span></div><div><b id="ti">–</b><span>instalaciones</span></div></div>
       <p class="note" id="rng"></p></div>
+    <div class="card cmp"><h2>Antes y ahora</h2>
+      <div class="row" id="ant"></div>
+      <p class="note" id="antn"></p>
+      <table><thead><tr><th>App</th><th>Visitas</th><th>Instal.</th></tr></thead><tbody id="cmp"></tbody></table></div>
     <div class="card"><h2>Por aplicación</h2><table><thead><tr><th>App</th><th>Visitas</th><th>Instal.</th><th>%</th></tr></thead><tbody id="apps"></tbody></table>
       <p class="msg hide" id="err"></p>
       <p class="note">«Instal.» son dispositivos que han abierto la app ya instalada (se cuenta una vez por dispositivo). «%» es instalaciones sobre visitas.</p></div>
   </div>
+  <button class="pri hide" id="inst" type="button" style="width:100%">⬇️ Instalar esta página como app</button>
 </main>
 <script>
 (function(){
-  var B='https://kasas1978.goatcounter.com/counter/',$=function(s){return document.querySelector(s)},per=-1,soporta=null;
+  var B='https://kasas1978.goatcounter.com/counter/',$=function(s){return document.querySelector(s)},per=-1,soporta=null,ant=5,SK='estSnap';
   var APPS=[['Residencias','residencias'],['Portal','portal'],['TGCF','tgcf'],['Conciliación','conciliacion'],['Desvinculación','desvinculacion'],['Compensación','compensacion'],['Baremo permanencia','baremo'],['Calc. permanencia (físicas)','fisicas'],['Vacantes','vacantes'],['Cuadro médico Adeslas','sanidad'],['ISFAS.APP','isfas']];
-  var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]];
+  var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]],ANTES=[1,3,5,7,15,30];
   function fecha(d){return d.toISOString().slice(0,10)}
   function num(n){return Number(n||0).toLocaleString('es-ES')}
-  function rango(){
-    if(per<0)return '';
-    var h=new Date(),i=new Date(h.getTime()-per*864e5);
-    return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5));
-  }
-  /* Cuenta de una ruta; si la ruta no existe aún, 0. Devuelve un número. */
+  function rango(){if(per<0)return '';var h=new Date(),i=new Date(h.getTime()-per*864e5);return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5))}
   function cuenta(ruta,q){
     return fetch(B+ruta+'.json'+(q===undefined?rango():q)).then(function(r){
       if(r.status===404)return 0;if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');return r.json()
@@ -77,22 +86,57 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
     var f=fecha(new Date(Date.now()+30*864e5));
     return Promise.all([cuenta('%2Fresidencias',''),cuenta('%2Fresidencias','?start='+f+'&end='+f)]).then(function(r){soporta=r[0]>0?r[1]!==r[0]:true;return soporta});
   }
+  /* Lista de filas [nombre, visitas, instalaciones] a partir del resultado de las peticiones */
+  function filas(r){
+    var f=APPS.map(function(a,k){return [a[0],r[2*k],r[2*k+1]]}),n=APPS.length*2;
+    if(r[n]||r[n+1])f.push(['Vacantes + Adeslas (antiguo)',r[n],r[n+1]]);
+    return f;
+  }
+  function pedir(q){var p=[];APPS.forEach(function(a){p.push(cuenta('%2F'+a[1],q),cuenta('instalacion-'+a[1],q))});p.push(cuenta('%2F',q),cuenta('instalacion',q));return Promise.all(p)}
+  function celda(tr,x,sub,cls){var td=document.createElement('td');td.textContent=x;if(sub!==undefined){var s=document.createElement('small');s.textContent=sub;if(cls)s.className=cls;td.appendChild(s)}tr.appendChild(td)}
+  /* Fotos diarias de los totales (solo en este móvil) */
+  function snaps(){try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return {}}}
+  function guardaFoto(f){
+    var s=snaps(),h=fecha(new Date()),o={};f.forEach(function(x){o[x[0]]=[x[1],x[2]]});s[h]=o;
+    var ks=Object.keys(s).sort();while(ks.length>120){delete s[ks.shift()]}
+    try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}
+    return s;
+  }
+  function comparar(f,s){
+    var tb=$('#cmp');tb.textContent='';var h=new Date(),obj=fecha(new Date(h.getTime()-ant*864e5)),ks=Object.keys(s).sort(),usa=null,pasadas=ks.filter(function(k){return k<=obj&&k!==fecha(h)});
+    if(pasadas.length)usa=pasadas[pasadas.length-1];
+    else{var otras=ks.filter(function(k){return k!==fecha(h)});if(otras.length)usa=otras[0]}
+    if(!usa){$('#antn').textContent='Hoy se guarda la primera foto de los totales. A partir de mañana podrás comparar con días anteriores.';return}
+    var dias=Math.round((new Date(fecha(h))-new Date(usa))/864e5);
+    $('#antn').textContent=(usa<=obj?'Comparado con el ':'Aún no hay foto de hace '+ant+' días. Comparado con la más antigua, del ')+usa+' (hace '+dias+(dias===1?' día':' días')+').';
+    var old=s[usa],tv=[0,0],ti=[0,0];
+    var rows=f.map(function(x){var o=old[x[0]]||[0,0];tv[0]+=o[0];tv[1]+=x[1];ti[0]+=o[1];ti[1]+=x[2];return [x[0],o,x]});
+    rows.sort(function(a,b){return (b[2][1]-b[1][0])-(a[2][1]-a[1][0])});
+    function par(tr,n,o,a,u){var d=a-o;var td=document.createElement('td');td.textContent=num(o)+' → '+num(a);var sm=document.createElement('small');sm.textContent=(d>0?'+':'')+num(d)+(u||'');sm.className='d'+(d>0?'':' z');td.appendChild(sm);tr.appendChild(td)}
+    var t=document.createElement('tr');celda(t,'TOTAL');par(t,0,tv[0],tv[1]);par(t,0,ti[0],ti[1]);tb.appendChild(t);
+    rows.forEach(function(x){var tr=document.createElement('tr');celda(tr,x[0]);par(tr,0,x[1][0],x[2][1]);par(tr,0,x[1][1],x[2][2]);tb.appendChild(tr)});
+  }
+  function pintaAntes(){
+    var c=$('#ant');c.textContent='';
+    ANTES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent='Hace '+n+(n===1?' día':' días');b.setAttribute('aria-pressed',String(n===ant));
+      b.onclick=function(){ant=n;pintaAntes();comparar(cache.f,cache.s)};c.appendChild(b)});
+  }
+  var cache={f:[],s:{}};
   function cargar(){
     err('');$('#rng').textContent='Cargando…';
-    var pedir=[];
-    APPS.forEach(function(a){pedir.push(cuenta('%2F'+a[1]),cuenta('instalacion-'+a[1]))});
-    pedir.push(cuenta('%2F'),cuenta('instalacion'),cuenta('TOTAL'));
-    Promise.all(pedir).then(function(r){
-      var tb=$('#apps');tb.textContent='';var tv=0,ti=0,filas=[];
-      APPS.forEach(function(a,k){filas.push([a[0],r[2*k],r[2*k+1]])});
-      var n=APPS.length*2;
-      if(r[n]||r[n+1])filas.push(['Vacantes + Adeslas (antiguo)',r[n],r[n+1]]);
-      filas.sort(function(a,b){return b[1]-a[1]});
-      filas.forEach(function(f){
-        tv+=f[1];ti+=f[2];var tr=document.createElement('tr');
-        [f[0],num(f[1]),num(f[2]),f[1]?Math.round(100*f[2]/f[1])+'%':'–'].forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td)});tb.appendChild(tr)});
+    var pp=[pedir('')];
+    if(per>=0&&soporta)pp.push(pedir());
+    pp.push(cuenta('TOTAL',''));
+    Promise.all(pp).then(function(r){
+      var todo=filas(r[0]),vista=(per>=0&&soporta)?filas(r[1]):todo;
+      cache.f=todo;cache.s=guardaFoto(todo);
+      var tb=$('#apps');tb.textContent='';var tv=0,ti=0;
+      vista.slice().sort(function(a,b){return b[1]-a[1]}).forEach(function(x){
+        tv+=x[1];ti+=x[2];var tr=document.createElement('tr');
+        celda(tr,x[0]);celda(tr,num(x[1]));celda(tr,num(x[2]));celda(tr,x[1]?Math.round(100*x[2]/x[1])+'%':'–');tb.appendChild(tr)});
       $('#tv').textContent=num(tv);$('#ti').textContent=num(ti);
-      $('#rng').textContent=per<0?'Desde que se empezó a contar.':'Últimos '+(per||'')+(per?' días':'hoy')+'.';
+      $('#rng').textContent=per<0||!soporta?'Desde que se empezó a contar.':(per?'Últimos '+per+' días.':'Hoy.');
+      pintaAntes();comparar(cache.f,cache.s);
     }).catch(function(e){
       var m=e&&e.message||'';
       err(/Failed to fetch|NetworkError|Load failed/i.test(m)?'No se pudo conectar con GoatCounter (sin conexión o bloqueado por el navegador). Prueba de nuevo.':m);
@@ -104,7 +148,12 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
     PERIODOS.filter(function(p){return p[1]<0||soporta}).forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed',String(p[1]===per));
       b.onclick=function(){per=p[1];botones();cargar()};c.appendChild(b)});
   }
-  comprobar().then(function(){botones();cargar()}).catch(function(e){botones();cargar()});
+  comprobar().then(function(){botones();cargar()}).catch(function(){botones();cargar()});
+  /* Instalar como app */
+  var dp;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('#inst').classList.remove('hide')});
+  $('#inst').onclick=function(){if(dp){dp.prompt();dp=null;$('#inst').classList.add('hide')}};
+  addEventListener('appinstalled',function(){$('#inst').classList.add('hide')});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
 </body>
