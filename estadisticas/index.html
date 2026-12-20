@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#7e22ce">
+<title>Estadísticas</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#f97316;--tx:#f1f5f9;--mut:#94a3b8;--pur:#a78bfa;--inp:#334155}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(90deg,#7e22ce,#f97316);text-align:center;padding:calc(env(safe-area-inset-top) + 22px) 16px 18px}
+header h1{margin:0;font-size:1.6rem;font-weight:900;letter-spacing:.06em}
+header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1rem;color:var(--pur);letter-spacing:.03em}
+input,button{font:inherit;color:var(--tx)}
+input{width:100%;min-height:48px;border-radius:10px;border:1px solid #475569;background:var(--inp);padding:10px 12px}
+button{min-height:44px;border-radius:10px;border:1px solid #475569;background:var(--inp);padding:8px 14px;font-weight:700;cursor:pointer}
+button.pri{background:#f97316;border-color:#f97316;color:#1b1330;font-weight:900}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.per button[aria-pressed=true]{background:#7e22ce;border-color:#a78bfa}
+.big{display:flex;gap:10px}
+.big div{flex:1;background:var(--inp);border-radius:12px;padding:12px;text-align:center}
+.big b{display:block;font-size:1.7rem;font-weight:900}
+.big span{font-size:.78rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-size:.72rem;text-transform:uppercase;color:var(--mut);text-align:right;padding:4px 6px;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 6px;text-align:right;border-top:1px solid #334155;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:700}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:7px 0;font-size:.9rem}
+.bar i{grid-column:1/3;height:6px;border-radius:4px;background:linear-gradient(90deg,#7e22ce,#f97316);display:block}
+.bar em{font-style:normal;color:var(--mut)}
+.msg{color:#fca5a5;font-size:.9rem;margin:8px 0 0;white-space:pre-wrap}
+.note{color:var(--mut);font-size:.8rem;line-height:1.4;margin:8px 0 0}
+.hide{display:none}
+details summary{cursor:pointer;color:var(--pur);font-weight:700;min-height:36px;display:flex;align-items:center}
+ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>ESTADÍSTICAS</h1><p>Visitas e instalaciones de todas las apps</p></header>
+<main>
+  <section class="card" id="cfg">
+    <h2>Clave de GoatCounter</h2>
+    <input id="tok" type="password" placeholder="Pega aquí tu clave de API" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clave de API">
+    <div class="row" style="margin-top:10px"><button class="pri" id="save" type="button">Guardar y ver datos</button><button id="forget" type="button" class="hide">Olvidar clave</button></div>
+    <p class="note">La clave se guarda solo en este móvil. No se envía a ningún sitio salvo a tu GoatCounter.</p>
+    <details><summary>¿Cómo consigo la clave?</summary>
+      <ol><li>Entra en <b>kasas1978.goatcounter.com</b> e inicia sesión.</li>
+      <li>Arriba, <b>Settings</b> y busca <b>API</b> (o «Create new token»).</li>
+      <li>Marca el permiso <b>Read statistics</b> (leer estadísticas) y no marques los demás.</li>
+      <li>Crea la clave, cópiala y pégala aquí.</li></ol></details>
+    <p class="msg hide" id="err"></p>
+  </section>
+  <div id="out" class="hide">
+    <div class="card per"><div class="row" id="per"></div></div>
+    <div class="card"><div class="big"><div><b id="tv">–</b><span>visitas</span></div><div><b id="ti">–</b><span>instalaciones</span></div></div>
+      <p class="note" id="rng"></p></div>
+    <div class="card"><h2>Por aplicación</h2><table><thead><tr><th>App</th><th>Visitas</th><th>Instal.</th><th>%</th></tr></thead><tbody id="apps"></tbody></table>
+      <p class="note">«Instal.» son dispositivos que han abierto la app ya instalada (se cuenta una vez por dispositivo). «%» es instalaciones sobre visitas.</p></div>
+    <div class="card"><h2>Países</h2><div id="loc"></div></div>
+    <div class="card"><h2>Sistemas</h2><div id="sys"></div></div>
+    <div class="card"><h2>Navegadores</h2><div id="bro"></div></div>
+    <div class="card"><h2>Idiomas</h2><div id="lan"></div></div>
+  </div>
+</main>
+<script>
+(function(){
+  var API='https://kasas1978.goatcounter.com/api/v0/',K='gcToken',per=7,$=function(s){return document.querySelector(s)};
+  var APPS=[['Residencias','residencias'],['Portal','portal'],['TGCF','tgcf'],['Conciliación','conciliacion'],['Desvinculación','desvinculacion'],['Compensación','compensacion'],['Baremo permanencia','baremo'],['Calc. permanencia (físicas)','fisicas'],['Vacantes','vacantes'],['Cuadro médico Adeslas','sanidad'],['ISFAS.APP','isfas']];
+  var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]];
+  function tok(){try{return localStorage.getItem(K)||''}catch(e){return ''}}
+  function err(t){var e=$('#err');e.textContent=t||'';e.classList.toggle('hide',!t)}
+  function fecha(d){return d.toISOString().slice(0,10)}
+  function get(ruta,q){
+    var u=API+ruta+'?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k])}).join('&');
+    return fetch(u,{headers:{'Authorization':'Bearer '+tok(),'Content-Type':'application/json'}}).then(function(r){
+      if(r.status===401||r.status===403)throw new Error('La clave no vale o no tiene permiso de leer estadísticas.');
+      if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');
+      return r.json()});
+  }
+  function num(n){return Number(n||0).toLocaleString('es-ES')}
+  function barras(id,lista,tot){
+    var c=$(id);c.textContent='';
+    if(!lista||!lista.length){c.textContent='Sin datos.';return}
+    lista.slice(0,8).forEach(function(x){
+      var p=tot?Math.round(1000*x.count/tot)/10:0,d=document.createElement('div');d.className='bar';
+      var a=document.createElement('span');a.textContent=x.name||x.id||'(desconocido)';
+      var b=document.createElement('em');b.textContent=num(x.count)+' · '+p.toLocaleString('es-ES')+'%';
+      var i=document.createElement('i');i.style.width=Math.max(2,Math.min(100,p))+'%';
+      d.appendChild(a);d.appendChild(b);d.appendChild(i);c.appendChild(d)});
+  }
+  function cargar(){
+    err('');var hoy=new Date(),ini=per<0?new Date('2020-01-01'):new Date(hoy.getTime()-per*864e5);
+    var q={start:fecha(ini),end:fecha(new Date(hoy.getTime()+864e5)),limit:100};
+    $('#rng').textContent='Cargando…';
+    Promise.all([get('stats/hits',q),get('stats/total',{start:q.start,end:q.end}),get('stats/locations',q),get('stats/systems',q),get('stats/browsers',q),get('stats/languages',q)]).then(function(r){
+      var hits=r[0].hits||[],tot=r[1].total||0,ev={},pg={};
+      hits.forEach(function(h){var p=(h.path||'').replace(/^\//,'');if(h.event)ev[p]=(ev[p]||0)+h.count;else pg[p]=(pg[p]||0)+h.count});
+      var tb=$('#apps');tb.textContent='';var ti=0,usados={};
+      function fila(n,v,i){
+        var tr=document.createElement('tr'),vals=[n,num(v),num(i),v?Math.round(100*i/v)+'%':'–'];
+        vals.forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td)});tb.appendChild(tr)}
+      var filas=APPS.map(function(a){var k=a[1],v=pg[k]||0,i=ev['instalacion-'+k]||0;usados[k]=usados['instalacion-'+k]=1;return [a[0],v,i]});
+      var vOtros=0,iOtros=0;
+      Object.keys(pg).forEach(function(k){if(!usados[k])vOtros+=pg[k]});
+      Object.keys(ev).forEach(function(k){if(!usados[k])iOtros+=ev[k]});
+      filas.sort(function(a,b){return b[1]-a[1]});
+      filas.forEach(function(f){ti+=f[2];fila(f[0],f[1],f[2])});
+      if(vOtros||iOtros){ti+=iOtros;fila('Otros / antiguos',vOtros,iOtros)}
+      $('#tv').textContent=num(tot);$('#ti').textContent=num(ti);
+      $('#rng').textContent='Del '+q.start+' a hoy.'+(r[0].more?' Hay más páginas de las que se muestran (solo las 100 con más visitas).':'');
+      barras('#loc',r[2].stats,tot);barras('#sys',r[3].stats,tot);barras('#bro',r[4].stats,tot);barras('#lan',r[5].stats,tot);
+    }).catch(function(e){
+      var m=e&&e.message||'';
+      err(/Failed to fetch|NetworkError|Load failed/i.test(m)?'No se pudo conectar con GoatCounter (sin conexión o bloqueado por el navegador). Prueba de nuevo.':m);
+      $('#rng').textContent='';
+    });
+  }
+  function botones(){
+    var c=$('#per');c.textContent='';
+    PERIODOS.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed',String(p[1]===per));
+      b.onclick=function(){per=p[1];botones();cargar()};c.appendChild(b)});
+  }
+  function mostrar(){var on=!!tok();$('#out').classList.toggle('hide',!on);$('#forget').classList.toggle('hide',!on);$('#cfg h2').textContent=on?'Clave guardada':'Clave de GoatCounter';if(on){botones();cargar()}}
+  $('#save').onclick=function(){var v=$('#tok').value.trim();if(!v){err('Pega primero la clave.');return}try{localStorage.setItem(K,v)}catch(e){err('Este navegador no deja guardar la clave.');return}$('#tok').value='';mostrar()};
+  $('#forget').onclick=function(){try{localStorage.removeItem(K)}catch(e){}$('#out').classList.add('hide');mostrar();err('')};
+  mostrar();
+})();
+</script>
+</body>
+</html>
