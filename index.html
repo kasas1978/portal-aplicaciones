@@ -4,7 +4,7 @@
 <script src="lib/minisearch.min.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Aplicaciones no oficiales para militares de las Fuerzas Armadas: pruebas físicas, conciliación, desvinculación, residencias y compensación económica.">
+<meta name="description" content="Aplicaciones gratuitas y no oficiales para militares: conciliación, desvinculación, residencias, compensación económica, vacantes, cuadro médico ISFAS y pruebas físicas.">
 <meta name="theme-color" content="#7e22ce">
 <meta name="color-scheme" content="dark light">
 <title>Aplicaciones FAS · Apps no oficiales para militares</title>
@@ -14,14 +14,14 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:url" content="https://appsfas.com/">
 <meta property="og:title" content="Aplicaciones FAS: apps no oficiales para militares">
-<meta property="og:description" content="Pruebas físicas, conciliación, desvinculación, residencias y compensación económica (no oficial).">
+<meta property="og:description" content="Conciliación, desvinculación, residencias, compensación, vacantes, cuadro médico ISFAS y pruebas físicas (no oficial).">
 <meta property="og:image" content="https://appsfas.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aplicaciones FAS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aplicaciones FAS: apps no oficiales para militares">
-<meta name="twitter:description" content="Pruebas físicas, conciliación, desvinculación, residencias y compensación económica (no oficial).">
+<meta name="twitter:description" content="Conciliación, desvinculación, residencias, compensación, vacantes, cuadro médico ISFAS y pruebas físicas (no oficial).">
 <meta name="twitter:image" content="https://appsfas.com/og.jpg">
 
 <link rel="manifest" href="manifest.json">
@@ -264,7 +264,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
   </div>
 </details>
 <div id="vis" hidden style="text-align:center;margin:6px 0;opacity:.85;font-size:.85rem;color:var(--mut)"></div>
-<footer>Material divulgativo. Tus datos se guardan solo en tu dispositivo.<span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span></footer>
+<footer>Material divulgativo. Tus datos se guardan solo en tu dispositivo. <a href="privacidad.html" target="_blank" rel="noopener" style="color:#c4b5fd">Política de privacidad</a>.<span class="yj" aria-hidden="true" style="display:block;text-align:center;font-size:9px;opacity:.25;letter-spacing:.06em;margin:2px 0 8px;user-select:none">yorch</span></footer>
 
 <dialog id="dlg" aria-labelledby="dlgT">
   <div class="dh"><h3 id="dlgT">Cómo instalar las aplicaciones</h3><button type="button" id="dlgX" aria-label="Cerrar">✕</button></div>
@@ -390,7 +390,7 @@ dialog::backdrop{background:rgba(5,2,12,.65);backdrop-filter:blur(3px)}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
-  var VERSION='2.5';$('#ver').textContent=VERSION;
+  var VERSION='2.6';$('#ver').textContent=VERSION;
   // novedades
   var dl=$('#dlgLog');
   function openLog(){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');try{localStorage.setItem('ap-ver',VERSION)}catch(e){}}
