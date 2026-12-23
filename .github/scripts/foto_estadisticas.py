@@ -7,8 +7,7 @@ APPS = [('Residencias','residencias'),('Portal','portal'),('TGCF','tgcf'),('Conc
         ('Calc. permanencia (físicas)','fisicas'),('Vacantes','vacantes'),('Cuadro médico Adeslas','sanidad'),('ISFAS.APP','isfas')]
 RUTA = 'estadisticas/historial.json'
 
-def cuenta(ruta):
-    fin = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+def cuenta(ruta, fin):
     req = urllib.request.Request(B + ruta + '.json?start=2020-01-01&end=' + fin, headers={'User-Agent': 'estadisticas-bot'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -19,12 +18,19 @@ def cuenta(ruta):
         raise
     return int(re.sub(r'\D', '', str(j.get('count', '0'))) or 0)
 
-foto = {}
-for nombre, k in APPS:
-    foto[nombre] = [cuenta('%2F' + k), cuenta('instalacion-' + k)]
-v, i = cuenta('%2F'), cuenta('instalacion')
-if v or i:
-    foto['Vacantes + Adeslas (antiguo)'] = [v, i]
+def fotografia(fin):
+    """Totales acumulados hasta la fecha «fin» (con fin = un día D salen los totales al empezar D)."""
+    foto = {}
+    for nombre, k in APPS:
+        foto[nombre] = [cuenta('%2F' + k, fin), cuenta('instalacion-' + k, fin)]
+    v, i = cuenta('%2F', fin), cuenta('instalacion', fin)
+    if v or i:
+        foto['Vacantes + Adeslas (antiguo)'] = [v, i]
+    return foto
+
+dia = datetime.timedelta(days=1)
+ahora = datetime.datetime.now(datetime.timezone.utc).date()
+foto = fotografia((ahora + dia).isoformat())
 
 if sum(x[0] for x in foto.values()) == 0:
     sys.exit('Todos los contadores a 0: no se guarda la foto.')
@@ -32,7 +38,15 @@ if sum(x[0] for x in foto.values()) == 0:
 hist = {}
 if os.path.exists(RUTA):
     hist = json.load(open(RUTA, encoding='utf-8'))
-hoy = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+hoy = ahora.isoformat()
+# Si alguna madrugada no se ejecutó la tarea, se reconstruyen los días que falten.
+if hist:
+    d = datetime.date.fromisoformat(min(hist)) + dia
+    while d < ahora:
+        if d.isoformat() not in hist:
+            hist[d.isoformat()] = fotografia(d.isoformat())
+            print('Recuperado', d.isoformat())
+        d += dia
 hist[hoy] = foto
 for k in sorted(hist)[:-400]:
     del hist[k]

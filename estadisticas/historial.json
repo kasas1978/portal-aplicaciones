@@ -48,5 +48,155 @@
    188,
    0
   ]
+ },
+ "2026-12-21": {
+  "Baremo permanencia": [
+   79,
+   23
+  ],
+  "Calc. permanencia (físicas)": [
+   49,
+   20
+  ],
+  "Compensación": [
+   405,
+   21
+  ],
+  "Conciliación": [
+   293,
+   41
+  ],
+  "Cuadro médico Adeslas": [
+   2,
+   1
+  ],
+  "Desvinculación": [
+   168,
+   35
+  ],
+  "ISFAS.APP": [
+   17,
+   1
+  ],
+  "Portal": [
+   516,
+   66
+  ],
+  "Residencias": [
+   1715,
+   334
+  ],
+  "TGCF": [
+   304,
+   60
+  ],
+  "Vacantes": [
+   5,
+   1
+  ],
+  "Vacantes + Adeslas (antiguo)": [
+   190,
+   0
+  ]
+ },
+ "2026-12-22": {
+  "Baremo permanencia": [
+   91,
+   35
+  ],
+  "Calc. permanencia (físicas)": [
+   61,
+   29
+  ],
+  "Compensación": [
+   424,
+   31
+  ],
+  "Conciliación": [
+   315,
+   53
+  ],
+  "Cuadro médico Adeslas": [
+   4,
+   1
+  ],
+  "Desvinculación": [
+   181,
+   47
+  ],
+  "ISFAS.APP": [
+   30,
+   2
+  ],
+  "Portal": [
+   555,
+   79
+  ],
+  "Residencias": [
+   1765,
+   355
+  ],
+  "TGCF": [
+   324,
+   72
+  ],
+  "Vacantes": [
+   19,
+   3
+  ],
+  "Vacantes + Adeslas (antiguo)": [
+   190,
+   0
+  ]
+ },
+ "2026-12-23": {
+  "Baremo permanencia": [
+   104,
+   45
+  ],
+  "Calc. permanencia (físicas)": [
+   70,
+   37
+  ],
+  "Compensación": [
+   457,
+   42
+  ],
+  "Conciliación": [
+   353,
+   64
+  ],
+  "Cuadro médico Adeslas": [
+   5,
+   1
+  ],
+  "Desvinculación": [
+   202,
+   57
+  ],
+  "ISFAS.APP": [
+   44,
+   4
+  ],
+  "Portal": [
+   608,
+   92
+  ],
+  "Residencias": [
+   1975,
+   390
+  ],
+  "TGCF": [
+   348,
+   84
+  ],
+  "Vacantes": [
+   32,
+   5
+  ],
+  "Vacantes + Adeslas (antiguo)": [
+   190,
+   0
+  ]
  }
 }

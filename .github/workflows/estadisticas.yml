@@ -1,7 +1,7 @@
 name: Foto diaria de estadísticas
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '43 4 * * *'
   workflow_dispatch:
 permissions:
   contents: write
