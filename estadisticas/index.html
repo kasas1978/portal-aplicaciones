@@ -74,8 +74,10 @@ ol{margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(-
   var PERIODOS=[['Hoy',0],['7 días',7],['30 días',30],['Todo',-1]],ANTES=[1,3,5,7,15,30];
   function fecha(d){return d.toISOString().slice(0,10)}
   function num(n){return Number(n||0).toLocaleString('es-ES')}
-  function todoQ(){return '?start=2020-01-01&end='+fecha(new Date(Date.now()+864e5))}
-  function rango(){if(per<0)return todoQ();var h=new Date(),i=new Date(h.getTime()-per*864e5);return '?start='+fecha(i)+'&end='+fecha(new Date(h.getTime()+864e5))}
+  /* GoatCounter guarda cada respuesta hasta 4 horas: una fecha final distinta en cada consulta trae el dato al momento */
+  function fin(){return fecha(new Date(Date.now()+(1+Math.floor(Math.random()*3000))*864e5))}
+  function todoQ(){return '?start=2020-01-01&end='+fin()}
+  function rango(){if(per<0)return todoQ();var h=new Date(),i=new Date(h.getTime()-per*864e5);return '?start='+fecha(i)+'&end='+fin()}
   function cuenta(ruta,q){
     return fetch(B+ruta+'.json'+(q===undefined?rango():q)).then(function(r){
       if(r.status===404)return 0;if(!r.ok)throw new Error('GoatCounter respondió '+r.status+'.');return r.json()

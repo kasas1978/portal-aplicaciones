@@ -1,5 +1,5 @@
 """Guarda los totales acumulados de GoatCounter (contadores públicos) en estadisticas/historial.json, una foto por día."""
-import json, re, sys, datetime, urllib.request, urllib.error, os
+import json, re, sys, datetime, random, urllib.request, urllib.error, os
 
 B = 'https://kasas1978.goatcounter.com/counter/'
 APPS = [('Residencias','residencias'),('Portal','portal'),('TGCF','tgcf'),('Conciliación','conciliacion'),
@@ -30,7 +30,8 @@ def fotografia(fin):
 
 dia = datetime.timedelta(days=1)
 ahora = datetime.datetime.now(datetime.timezone.utc).date()
-foto = fotografia((ahora + dia).isoformat())
+# GoatCounter guarda cada respuesta hasta 4 horas: una fecha final distinta cada vez trae el dato al momento.
+foto = fotografia((ahora + dia * random.randint(1, 3000)).isoformat())
 
 if sum(x[0] for x in foto.values()) == 0:
     sys.exit('Todos los contadores a 0: no se guarda la foto.')
