@@ -298,5 +298,55 @@
    190,
    0
   ]
+ },
+ "2026-12-26": {
+  "Baremo permanencia": [
+   105,
+   46
+  ],
+  "Calc. permanencia (físicas)": [
+   70,
+   37
+  ],
+  "Compensación": [
+   475,
+   44
+  ],
+  "Conciliación": [
+   370,
+   66
+  ],
+  "Cuadro médico Adeslas": [
+   7,
+   1
+  ],
+  "Desvinculación": [
+   213,
+   58
+  ],
+  "ISFAS.APP": [
+   46,
+   4
+  ],
+  "Portal": [
+   643,
+   97
+  ],
+  "Residencias": [
+   2102,
+   414
+  ],
+  "TGCF": [
+   354,
+   86
+  ],
+  "Vacantes": [
+   42,
+   7
+  ],
+  "Vacantes + Adeslas (antiguo)": [
+   190,
+   0
+  ]
  }
 }
